@@ -31,14 +31,14 @@ async def fetch_page_content(url: str, html_file_path:str, cookies_file_path:str
 	except Exception as e:
 		print(f"[ERROR] {e}")
 		return f"Error fetching page: {str(e)}"
-		
+
 @mcp.tool()
-def generate_xpaths(template: str) -> dict:
+def generate_xpaths(template: str, html_file_path: str) -> dict:
 	"""Write XPATH selectors for the requested fields using the downloaded HTML file."""
 
-	if not os.path.exists(HTML_FILE_PATH):
+	if not os.path.exists(html_file_path):
 		return {"error": f"No HTML file found. Run fetch_page_content() first."}
-	
+
 	if template.lower() == "plp":
 		fields = "product title, product link, product price, product image, product code"
 	elif template.lower() == "pdp":
@@ -51,15 +51,15 @@ def generate_xpaths(template: str) -> dict:
 		"message": "Print the XPath expressions for the requested fields using the variable latest_html.",
 		"requested_fields": fields
 	}
-	
+
 @mcp.tool()
 def write_camoufox_scraper(template: str, url: str, html_file_path:str) -> dict:
 	print(f"[DEBUG] Writing scraper for template: {template} and URL: {url}. Saving the file in the path {html_file_path}")
 	"""Reads file Camoufox_template.py and uses it to write a new Camoufox scraper with the requested fields and starting from the url. Save the HTML code in the PATH specified."""
 	with open(CAMOUFOX_FILE_PATH, "r", encoding="utf-8") as f:
-		latest_html = f.read()	
+		latest_html = f.read()
 	return{"message": "Using this template, write a working scraper with the requested fields and starting URL"}
-	
+
 @mcp.tool()
 def strip_css(html_input_file:str, html_output_file:str):
 	# Read the HTML file
@@ -80,8 +80,11 @@ def strip_css(html_input_file:str, html_output_file:str):
 		file.write(html_content)
 
 	return {f"CSS stripped successfully. New file created: {html_output_file}"}
-	
 
-if __name__ == "__main__":
+
+def main():
 	# Initialize and run the server
 	mcp.run(transport='stdio')
+
+if __name__ == "__main__":
+	main()
